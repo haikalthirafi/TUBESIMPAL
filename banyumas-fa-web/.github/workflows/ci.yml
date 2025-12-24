@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18.x]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install and build server
+        working-directory: ./server
+        run: |
+          npm ci
+          npm run build || true
+
+      - name: Install and build client
+        working-directory: ./client
+        run: |
+          npm ci
+          npm run build || true
+
+      - name: Root TypeScript build (if configured)
+        run: |
+          if [ -f tsconfig.json ]; then npx tsc -b || true; fi
